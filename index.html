@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中央大学 紹介ページ - Canvas Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #0b192c;
+      color: #ffffff;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+    }
+    p.subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e3a5f;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #0f2540;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>CHUO UNIVERSITY — 中央大学</h1>
+    <p class="subtitle">Canvas上のタブをクリックして各セクションを切り替えられます</p>
+  </header>
+
+  <div class="canvas-container">
+    <canvas id="chuoCanvas" width="960" height="620"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('chuoCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // スクールカラー定義（Chuo Blue & Crimson/Gold Accent）
+    const COLORS = {
+      bgDark: '#0b1d36',
+      bgLight: '#132c4e',
+      primaryBlue: '#003366',
+      accentBlue: '#2563eb',
+      crimson: '#b91c1c',
+      gold: '#d97706',
+      textMain: '#ffffff',
+      textSub: '#cbd5e1',
+      cardBg: 'rgba(255, 255, 255, 0.06)',
+      cardHover: 'rgba(255, 255, 255, 0.14)',
+      border: 'rgba(255, 255, 255, 0.18)'
+    };
+
+    // コンテンツデータ
+    const TABS = [
+      {
+        id: 'overview',
+        label: '大学概要・理念',
+        title: '行動する知性。— Knowledge into Action',
+        subtitle: '1885年（明治18年）創立の英吉利法律学校を前身とする総合大学',
+        cards: [
+          {
+            head: '建学の精神「實地應用ノ素ヲ養フ」',
+            body: '単なる理論の習得にとどまらず、実社会で直面する課題を解決できる実践的な知性と応用力を育成します。'
+          },
+          {
+            head: '「法科の中央」としての伝統',
+            body: '創立以来、法曹界や政財界に数多くの人材を輩出。高い司法試験合格実績と充実したキャリア支援体制を誇ります。'
+          },
+          {
+            head: '8学部を擁する総合大学へ',
+            body: '法・経済・商・理工・文・総合政策・国際経営・国際情報の8学部と大学院を備え、文理融合の学びを展開しています。'
+          }
+        ]
+      },
+      {
+        id: 'faculties',
+        label: '学部ラインナップ',
+        title: '8つの学部と多様な専門領域',
+        subtitle: '都心と多摩のキャンパスネットワークで展開される高度な教育・研究',
+        cards: [
+          {
+            head: '文系学部（都心・多摩）',
+            body: '法学部（茗荷谷）・経済学部・商学部・文学部・総合政策学部・国際経営学部（多摩）・国際情報学部（市ヶ谷田町）'
+          },
+          {
+            head: '理系学部（後楽園）',
+            body: '理工学部（数学・物理・都市環境・精密機械・電気電子情報通信・応用化学・経営システム工・情報工・生命科学・人間総合理工の10学科）'
+          },
+          {
+            head: '実践的グローバル教育',
+            body: '海外協定校との交換留学や英語による学位取得プログラム、PBL（課題解決型学習）を全学的に推進しています。'
+          }
+        ]
+      },
+      {
+        id: 'campuses',
+        label: '主要キャンパス',
+        title: '都心と緑豊かな多摩を結ぶキャンパス',
+        subtitle: '学部の特性に合わせた最適な学修環境を整備',
+        cards: [
+          {
+            head: '多摩キャンパス（東京都八王子市）',
+            body: '広大な敷地に経済・商・文・総合政策・国際経営の5学部が集結。モノレール駅直結で、充実した図書館や研究施設を備えます。'
+          },
+          {
+            head: '茗荷谷・後楽園キャンパス（東京都文京区）',
+            body: '2023年開校の茗荷谷キャンパスに法学部が移転。理工学部を擁する後楽園キャンパスと連携し、都心での学びを強化しています。'
+          },
+          {
+            head: '市ヶ谷田町・駿河台キャンパス',
+            body: '国際情報学部が学ぶ市ヶ谷田町、専門職大学院やロースクールが位置する駿河台など、都市型キャンパスを展開しています。'
+          }
+        ]
+      },
+      {
+        id: 'history',
+        label: '歴史と沿革',
+        title: '140年近い歴史と未来への歩み',
+        subtitle: '明治から令和まで、時代をリードする人材を育成',
+        cards: [
+          {
+            head: '1885年：英吉利法律学校として創立',
+            body: '増島六一郎をはじめとする18人の若手法律家により、神田錦町に設立されました。'
+          },
+          {
+            head: '1905年：「中央大学」へ改称',
+            body: '東京法学院大学を経て「中央大学」と改称。経済学科・商学科を設置し、総合大学への基盤を築きました。'
+          },
+          {
+            head: '1978年〜現在：多摩移転と都心展開の融合',
+            body: '多摩キャンパスへの移転を経て、近年は国際情報学部の開設や法学部の都心（茗荷谷）回帰など、さらなる進化を続けています。'
+          }
+        ]
+      }
+    ];
+
+    // 状態管理
+    let activeTabIndex = 0;
+    let hoveredTabIndex = -1;
+    let animationProgress = 1;
+    let particles = [];
+
+    // 背景パーティクルの初期化
+    for (let i = 0; i < 35; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.5 + 0.5,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.4 + 0.1
+      });
+    }
+
+    // タブ領域の計算用配列
+    const tabRects = [];
+    const TAB_HEIGHT = 46;
+    const TAB_Y = 105;
+
+    function computeTabRects() {
+      tabRects.length = 0;
+      const margin = 40;
+      const gap = 12;
+      const totalWidth = canvas.width - margin * 2;
+      const tabWidth = (totalWidth - gap * (TABS.length - 1)) / TABS.length;
+
+      for (let i = 0; i < TABS.length; i++) {
+        tabRects.push({
+          x: margin + i * (tabWidth + gap),
+          y: TAB_Y,
+          w: tabWidth,
+          h: TAB_HEIGHT
+        });
+      }
+    }
+    computeTabRects();
+
+    // 角丸矩形の描画ヘルパー
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // 日本語テキストの自動折り返し描画
+    function drawWrappedText(text, x, y, maxWidth, lineHeight) {
+      let line = '';
+      let currentY = y;
+      for (let i = 0; i < text.length; i++) {
+        const testLine = line + text[i];
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && i > 0) {
+          ctx.fillText(line, x, currentY);
+          line = text[i];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, currentY);
+    }
+
+    // シンボルマーク風エンブレム描画（Canvasベクター）
+    function drawEmblem(cx, cy, radius) {
+      ctx.save();
+      // 外枠リング
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = COLORS.crimson;
+      ctx.stroke();
+
+      // 内側ネイビー円
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 5, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.primaryBlue;
+      ctx.fill();
+
+      // 中央「C」モチーフ
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('C', cx, cy + 1);
+      ctx.restore();
+    }
+
+    // メイン描画ループ
+    function render() {
+      // アニメーション進行度の更新
+      if (animationProgress < 1) {
+        animationProgress = Math.min(1, animationProgress + 0.08);
+      }
+      const easeOut = 1 - Math.pow(1 - animationProgress, 3);
+
+      // 背景グラデーション
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, COLORS.bgDark);
+      grad.addColorStop(1, COLORS.bgLight);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 背景パーティクル描画
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(147, 197, 253, ${p.alpha})`;
+        ctx.fill();
+      });
+
+      // 上部アクセントライン（クリムゾン＆ブルー）
+      ctx.fillStyle = COLORS.crimson;
+      ctx.fillRect(0, 0, canvas.width * 0.35, 6);
+      ctx.fillStyle = COLORS.accentBlue;
+      ctx.fillRect(canvas.width * 0.35, 0, canvas.width * 0.65, 6);
+
+      // ヘッダー領域
+      drawEmblem(68, 56, 26);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = COLORS.textMain;
+      ctx.font = 'bold 26px "Hiragino Kaku Gothic ProN", sans-serif';
+      ctx.fillText('中央大学', 108, 56);
+
+      ctx.fillStyle = COLORS.textSub;
+      ctx.font = '13px sans-serif';
+      ctx.fillText('CHUO UNIVERSITY  |  創立 1885年', 110, 77);
+
+      // 右上バッジ
+      drawRoundRect(canvas.width - 230, 36, 190, 36, 18);
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.25)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.5)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('行動する知性。', canvas.width - 135, 59);
+
+      // ナビゲーションタブ描画
+      for (let i = 0; i < TABS.length; i++) {
+        const r = tabRects[i];
+        const isActive = i === activeTabIndex;
+        const isHovered = i === hoveredTabIndex;
+
+        drawRoundRect(r.x, r.y, r.w, r.h, 8);
+        if (isActive) {
+          ctx.fillStyle = COLORS.accentBlue;
+        } else if (isHovered) {
+          ctx.fillStyle = COLORS.cardHover;
+        } else {
+          ctx.fillStyle = COLORS.cardBg;
+        }
+        ctx.fill();
+
+        ctx.lineWidth = isActive ? 1.5 : 1;
+        ctx.strokeStyle = isActive ? '#60a5fa' : COLORS.border;
+        ctx.stroke();
+
+        ctx.fillStyle = isActive ? '#ffffff' : COLORS.textSub;
+        ctx.font = isActive ? 'bold 15px sans-serif' : '15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(TABS[i].label, r.x + r.w / 2, r.y + 29);
+      }
+
+      // コンテンツエリア描画（フェード＆スライドアニメーション適用）
+      const currentData = TABS[activeTabIndex];
+      const slideOffset = (1 - easeOut) * 18;
+
+      ctx.save();
+      ctx.globalAlpha = easeOut;
+
+      // セクション見出し
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(currentData.title, 44, 198 + slideOffset);
+
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(currentData.subtitle, 44, 224 + slideOffset);
+
+      // 区切り線
+      ctx.beginPath();
+      ctx.moveTo(44, 242 + slideOffset);
+      ctx.lineTo(canvas.width - 44, 242 + slideOffset);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // 3枚のカード描画
+      const cardMarginX = 44;
+      const cardGap = 20;
+      const cardWidth = (canvas.width - cardMarginX * 2 - cardGap * 2) / 3;
+      const cardY = 264 + slideOffset;
+      const cardHeight = 290;
+
+      currentData.cards.forEach((card, idx) => {
+        const cx = cardMarginX + idx * (cardWidth + cardGap);
+
+        // カード背景
+        drawRoundRect(cx, cardY, cardWidth, cardHeight, 10);
+        ctx.fillStyle = COLORS.cardBg;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // カード上部アクセントバー
+        ctx.fillStyle = idx === 0 ? COLORS.crimson : (idx === 1 ? COLORS.accentBlue : COLORS.gold);
+        ctx.fillRect(cx + 18, cardY + 20, 36, 4);
+
+        // カードタイトル
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px sans-serif';
+        drawWrappedText(card.head, cx + 18, cardY + 48, cardWidth - 36, 24);
+
+        // カード本文
+        ctx.fillStyle = COLORS.textSub;
+        ctx.font = '13.5px sans-serif';
+        drawWrappedText(card.body, cx + 18, cardY + 112, cardWidth - 36, 23);
+      });
+
+      ctx.restore();
+
+      // フッター描画
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Interactive Canvas Presentation — Chuo University', canvas.width / 2, canvas.height - 18);
+
+      requestAnimationFrame(render);
+    }
+
+    // マウス座標をCanvas内部解像度に変換
+    function getMousePos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+
+    // ホバー検出
+    canvas.addEventListener('mousemove', (e) => {
+      const pos = getMousePos(e);
+      let found = -1;
+      for (let i = 0; i < tabRects.length; i++) {
+        const r = tabRects[i];
+        if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) {
+          found = i;
+          break;
+        }
+      }
+      hoveredTabIndex = found;
+      canvas.style.cursor = found !== -1 ? 'pointer' : 'default';
+    });
+
+    // クリックでタブ切り替え
+    canvas.addEventListener('click', (e) => {
+      const pos = getMousePos(e);
+      for (let i = 0; i < tabRects.length; i++) {
+        const r = tabRects[i];
+        if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) {
+          if (activeTabIndex !== i) {
+            activeTabIndex = i;
+            animationProgress = 0;
+          }
+          break;
+        }
+      }
+    });
+
+    // 描画開始
+    render();
+  </script>
+</body>
+</html>
